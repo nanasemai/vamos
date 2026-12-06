@@ -303,10 +303,9 @@ Limits:
 
 ## Model acceleration and builds
 
-Openpilot uses tinygrad's Qualcomm GPU backend (`QCOM`) on Dragon.
-Chestnut uses `USB+AMD:LLVM`. The image does not include QNN, QAIRT,
-ONNX Runtime, or the unused FastRPC userspace libraries.
-The pinned ADSP and CDSP firmware remains available for board initialization and audio.
+Openpilot uses tinygrad's Qualcomm GPU backend (`QCOM`) on Dragon by default.
+Chestnut uses `USB+AMD:LLVM`. The image includes FastRPC, the v68 QNN runtime
+and the CDSP shell for precompiled Hexagon models. The `cdsprpcd` service listens on the CDSP root domain between model runs. Build native contexts on the host.
 
 Clang builds openpilot on the device. LLVM compiles GPU and CPU kernels.
 GCC, development headers, and the separate Panda ARM cross-compiler remain available.

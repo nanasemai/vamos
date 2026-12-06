@@ -28,7 +28,7 @@ Source review does not establish hardware validation.
 | Display | DRM display service, backlight, UI | v0 is screenless and reports zero screen brightness |
 | User feedback | display and audio | device LEDs, speech, and the Asius app |
 | Remote access extras | none by default | Tailscale and GitHub runner are opt-in and remain down until persistently configured |
-| Model acceleration | Qualcomm GPU on comma hardware | tinygrad MSM on Dragon, or Chestnut (`USB+AMD:LLVM`); no OpenCL or QNN runtime |
+| Model acceleration | Qualcomm GPU on comma hardware | tinygrad MSM on Adreno, QNN on the Dragon Hexagon v68 NPU, and `USB+AMD:LLVM` on Chestnut |
 
 ## AGNOS 20.4 changes
 
@@ -98,8 +98,8 @@ its current commit, and state outside that checkout is erased.
 The final image excludes services, firmware, and libraries that only support
 comma's SDM845 display, modem, audio, Android compatibility layer, or remote
 processor layout. In particular, it does not ship the ADB or OpenCL runtime.
-The Dragon retains DSP firmware for board initialization and audio, and `libtinymesa.so` for GPU inference.
-The unused QNN/QAIRT and FastRPC userspace libraries are removed.
+The Dragon includes DSP firmware for board initialization, audio and inference.
+Adreno uses `libtinymesa.so`. Hexagon uses the QNN HTP v68 runtime and FastRPC. The `cdsprpcd` service keeps the CDSP root listener attached between model processes.
 
 The image also omits inactive compiler payloads that are not used by openpilot's
 on-device build (`gnat1`, `c-index-test`, GDB's generic ARM simulator, and

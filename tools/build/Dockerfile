@@ -19,8 +19,7 @@ ARG USERNAME=comma
 COPY ./userspace/base_setup.sh ./userspace/uv/.python-version /tmp/vamos/
 RUN /tmp/vamos/base_setup.sh
 
-# Qualcomm DSP firmware remains necessary for audio and board initialization.
-# Model inference uses the GPU; no QNN or FastRPC userspace runtime is installed.
+# Qualcomm DSP firmware supports audio and the v68 compute DSP.
 COPY ./userspace/audio/QCS6490-Asius-Panda-tplg.bin /tmp/vamos/audio/
 COPY ./userspace/install_dsp_firmware.sh ./userspace/dsp_firmware.sh /tmp/vamos/
 RUN /tmp/vamos/install_dsp_firmware.sh && rm -rf /tmp/vamos/install_dsp_firmware.sh /tmp/vamos/audio
@@ -144,6 +143,10 @@ RUN rm -rf \
       /usr/lib/libunwind.so.0 /usr/lib/libunwind.so.0.0.0 \
       /usr/lib/libutils.so* /usr/lib/libxml.so*
 
+# Install the v68 inference runtime after removing the old Android DSP libraries.
+COPY ./userspace/install_qnn_runtime.sh /tmp/vamos/install_qnn_runtime.sh
+RUN bash /tmp/vamos/install_qnn_runtime.sh && rm /tmp/vamos/install_qnn_runtime.sh
+
 # Boot firmware: the signed public U-Boot recipe. The device installs it after a healthy boot.
 # The flash tool and the device use the same recipe code.
 COPY ./bootloader/release/ /usr/share/vamos/boot-firmware/
@@ -166,7 +169,7 @@ RUN for svc in \
   tailscaled \
   bluetoothd \
   github-runner \
-  openpilot init-qcom sound vamos-boot-commit vamos-hypervisor-reboot \
+  openpilot init-qcom sound cdsprpcd vamos-boot-commit vamos-hypervisor-reboot \
   agetty-ttyMSM0 agetty-ttyAMA0; do \
     ln -sf /etc/sv/$svc /etc/runit/runsvdir/default/; \
   done
